@@ -1,0 +1,53 @@
+{
+  "dataset": "agriculture",
+  "llm_model": "deepseek-ai/deepseek-v4.1-flash-1017",
+  "embedding_model": "BAAI/bge-m3",
+  "incremental_insertions": [
+    {
+      "doc_no": 1,
+      "token_count": 75000,
+      "insertion_time_sec": 163.31,
+      "api_calls": 163,
+      "prompt_tokens": 598426,
+      "completion_tokens": 175279,
+      "cumulative_storage_mb": 26.561
+    },
+    {
+      "doc_no": 2,
+      "token_count": 75000,
+      "insertion_time_sec": 138.95,
+      "api_calls": 149,
+      "prompt_tokens": 602109,
+      "completion_tokens": 197217,
+      "cumulative_storage_mb": 60.147
+    },
+    {
+      "doc_no": 3,
+      "token_count": 75000,
+      "insertion_time_sec": 115.25,
+      "api_calls": 147,
+      "prompt_tokens": 586021,
+      "completion_tokens": 165243,
+      "cumulative_storage_mb": 87.264
+    },
+    {
+      "doc_no": 4,
+      "token_count": 75000,
+      "insertion_time_sec": 124.86,
+      "api_calls": 154,
+      "prompt_tokens": 585389,
+      "completion_tokens": 160693,
+      "cumulative_storage_mb": 112.179
+    },
+    {
+      "doc_no": 5,
+      "token_count": 75000,
+      "insertion_time_sec": 116.83,
+      "api_calls": 162,
+      "prompt_tokens": 599071,
+      "completion_tokens": 180385,
+      "cumulative_storage_mb": 140.672
+    }
+  ],
+  "final_storage_mb": 140.672
+}

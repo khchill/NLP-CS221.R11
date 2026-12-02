@@ -1,0 +1,8 @@
+{
+  "dataset": "mix",
+  "method": "graphrag",
+  "community_level": 0,
+  "num_queries": 125,
+  "avg_query_time_sec": 26.101,
+  "storage_mb": 90.068
+}

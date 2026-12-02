@@ -1,0 +1,6 @@
+{
+  "dataset": "mix",
+  "method": "raptor",
+  "num_queries": 125,
+  "avg_query_time_sec": 7.781
+}

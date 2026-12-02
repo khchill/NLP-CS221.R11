@@ -1,0 +1,43 @@
+{
+  "dataset": "agriculture",
+  "m1": "naive",
+  "m2": "raptor",
+  "judge_model": "zai-org/glm-5.3-flash",
+  "position_swapped": true,
+  "position_consistency_pct": 77.6,
+  "win_rates": {
+    "Comprehensiveness": {
+      "naive": 77.2,
+      "raptor": 22.8,
+      "valid_votes": 250,
+      "invalid_votes": 0
+    },
+    "Diversity": {
+      "naive": 64.8,
+      "raptor": 35.2,
+      "valid_votes": 250,
+      "invalid_votes": 0
+    },
+    "Empowerment": {
+      "naive": 73.6,
+      "raptor": 26.4,
+      "valid_votes": 250,
+      "invalid_votes": 0
+    },
+    "Overall Winner": {
+      "naive": 76.8,
+      "raptor": 23.2,
+      "valid_votes": 250,
+      "invalid_votes": 0
+    }
+  },
+  "judge_usage": {
+    "api_calls": 21,
+    "prompt_tokens": 37541,
+    "completion_tokens": 83069,
+    "total_tokens": 120610,
+    "elapsed_sec": 0.0,
+    "errors": 0
+  },
+  "detail_jsonl": "/home/khanhchill/Workspace/NLP-CS221.R11/outputs/eval/eval_agriculture_naive_vs_raptor_glm.jsonl"
+}

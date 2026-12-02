@@ -1,0 +1,43 @@
+{
+  "dataset": "mix",
+  "m1": "naive",
+  "m2": "raptor",
+  "judge_model": "zai-org/glm-5.3-flash",
+  "position_swapped": true,
+  "position_consistency_pct": 94.21,
+  "win_rates": {
+    "Comprehensiveness": {
+      "naive": 23.27,
+      "raptor": 76.73,
+      "valid_votes": 245,
+      "invalid_votes": 5
+    },
+    "Diversity": {
+      "naive": 12.65,
+      "raptor": 87.35,
+      "valid_votes": 245,
+      "invalid_votes": 5
+    },
+    "Empowerment": {
+      "naive": 15.92,
+      "raptor": 84.08,
+      "valid_votes": 245,
+      "invalid_votes": 5
+    },
+    "Overall Winner": {
+      "naive": 17.14,
+      "raptor": 82.86,
+      "valid_votes": 245,
+      "invalid_votes": 5
+    }
+  },
+  "judge_usage": {
+    "api_calls": 1876,
+    "prompt_tokens": 3460733,
+    "completion_tokens": 3223030,
+    "total_tokens": 6683763,
+    "elapsed_sec": 0.0,
+    "errors": 0
+  },
+  "detail_jsonl": "/home/khanhchill/Workspace/NLP-CS221.R11/outputs/eval/eval_mix_naive_vs_raptor_glm.jsonl"
+}

@@ -1,0 +1,26 @@
+{
+  "dataset": "agriculture",
+  "method": "raptor",
+  "num_docs": 12,
+  "llm_model": "deepseek-ai/deepseek-v4.1-flash-1017",
+  "embedding_model": "BAAI/bge-m3",
+  "num_layers": 3,
+  "total_nodes": 1994,
+  "leaf_nodes": 1617,
+  "layer_to_node_counts": {
+    "0": 1617,
+    "1": 306,
+    "2": 60,
+    "3": 11
+  },
+  "storage_mb": 40.753,
+  "usage": {
+    "api_calls": 377,
+    "prompt_tokens": 2031262,
+    "completion_tokens": 94250,
+    "total_tokens": 2125512,
+    "elapsed_sec": 1589.0023,
+    "errors": 0
+  },
+  "tree_path": "/home/khanhchill/Workspace/NLP-CS221.R11/workspaces/raptor_agriculture/raptor_tree.pkl"
+}

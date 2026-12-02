@@ -1,0 +1,10 @@
+{
+  "dataset": "mix",
+  "mode": "hybrid",
+  "num_queries": 125,
+  "avg_query_time_sec": 9.526,
+  "total_api_calls": 125,
+  "total_prompt_tokens": 3624077,
+  "total_completion_tokens": 85180,
+  "avg_tokens_per_query": 29674.1
+}

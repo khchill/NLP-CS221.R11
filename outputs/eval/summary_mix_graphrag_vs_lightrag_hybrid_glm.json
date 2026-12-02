@@ -1,0 +1,43 @@
+{
+  "dataset": "mix",
+  "m1": "graphrag",
+  "m2": "lightrag_hybrid",
+  "judge_model": "zai-org/glm-5.3-flash",
+  "position_swapped": true,
+  "position_consistency_pct": 95.97,
+  "win_rates": {
+    "Comprehensiveness": {
+      "graphrag": 20.48,
+      "lightrag_hybrid": 79.52,
+      "valid_votes": 249,
+      "invalid_votes": 1
+    },
+    "Diversity": {
+      "graphrag": 25.3,
+      "lightrag_hybrid": 74.7,
+      "valid_votes": 249,
+      "invalid_votes": 1
+    },
+    "Empowerment": {
+      "graphrag": 14.06,
+      "lightrag_hybrid": 85.94,
+      "valid_votes": 249,
+      "invalid_votes": 1
+    },
+    "Overall Winner": {
+      "graphrag": 17.67,
+      "lightrag_hybrid": 82.33,
+      "valid_votes": 249,
+      "invalid_votes": 1
+    }
+  },
+  "judge_usage": {
+    "api_calls": 67,
+    "prompt_tokens": 126836,
+    "completion_tokens": 286522,
+    "total_tokens": 413358,
+    "elapsed_sec": 0.0,
+    "errors": 0
+  },
+  "detail_jsonl": "/home/khanhchill/Workspace/NLP-CS221.R11/outputs/eval/eval_mix_graphrag_vs_lightrag_hybrid_glm.jsonl"
+}

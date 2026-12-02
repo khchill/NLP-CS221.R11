@@ -1,0 +1,10 @@
+{
+  "dataset": "agriculture",
+  "mode": "local",
+  "num_queries": 125,
+  "avg_query_time_sec": 13.006,
+  "total_api_calls": 250,
+  "total_prompt_tokens": 3722247,
+  "total_completion_tokens": 94365,
+  "avg_tokens_per_query": 30532.9
+}

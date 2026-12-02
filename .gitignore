@@ -1,0 +1,43 @@
+# =====================================================================
+# Secrets & Environment Variables (NEVER commit real API keys!)
+# =====================================================================
+.env
+.env.local
+.env.*.local
+
+# =====================================================================
+# Presentation Demo Slides (per project requirement)
+# =====================================================================
+demoslide/
+
+# =====================================================================
+# Python / Virtual Environments / Caches
+# =====================================================================
+.venv/
+.venv_graphrag/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# =====================================================================
+# Large Raw Datasets & Runtime Workspaces (re-downloadable via scripts)
+# =====================================================================
+data/raw/*.jsonl
+workspaces/
+*.graphml.bak
+*.log
+
+# =====================================================================
+# OS & IDE files
+# =====================================================================
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

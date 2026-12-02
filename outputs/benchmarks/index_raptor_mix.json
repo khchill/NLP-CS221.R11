@@ -1,0 +1,26 @@
+{
+  "dataset": "mix",
+  "method": "raptor",
+  "num_docs": 61,
+  "llm_model": "deepseek-ai/deepseek-v4.1-flash-1017",
+  "embedding_model": "BAAI/bge-m3",
+  "num_layers": 3,
+  "total_nodes": 636,
+  "leaf_nodes": 506,
+  "layer_to_node_counts": {
+    "0": 506,
+    "1": 105,
+    "2": 20,
+    "3": 5
+  },
+  "storage_mb": 12.735,
+  "usage": {
+    "api_calls": 130,
+    "prompt_tokens": 629598,
+    "completion_tokens": 32500,
+    "total_tokens": 662098,
+    "elapsed_sec": 457.4766,
+    "errors": 0
+  },
+  "tree_path": "/home/khanhchill/Workspace/NLP-CS221.R11/workspaces/raptor_mix/raptor_tree.pkl"
+}

@@ -1,0 +1,18 @@
+{
+  "agriculture": {
+    "raw_rows": 100,
+    "unique_docs": 12,
+    "total_chars": 8861306,
+    "approx_words": 1446814,
+    "decode_errors": 0,
+    "output_path": "data/unique_contexts/agriculture_unique_contexts.json"
+  },
+  "mix": {
+    "raw_rows": 130,
+    "unique_docs": 61,
+    "total_chars": 2632966,
+    "approx_words": 427010,
+    "decode_errors": 0,
+    "output_path": "data/unique_contexts/mix_unique_contexts.json"
+  }
+}

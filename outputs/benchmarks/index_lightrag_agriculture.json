@@ -1,0 +1,24 @@
+{
+  "dataset": "agriculture",
+  "num_docs": 12,
+  "llm_model": "deepseek-ai/deepseek-v4.1-flash-1017",
+  "embedding_model": "BAAI/bge-m3",
+  "chunk_size": 1200,
+  "max_gleaning": 1,
+  "working_dir": "/home/khanhchill/Workspace/NLP-CS221.R11/workspaces/lightrag_agriculture",
+  "elapsed_sec": 3283.82,
+  "storage_mb": 792.353,
+  "graph_stats": {
+    "nodes": 27845,
+    "edges": 45587,
+    "avg_degree": 3.274
+  },
+  "usage": {
+    "api_calls": 4596,
+    "prompt_tokens": 16490620,
+    "completion_tokens": 5585054,
+    "total_tokens": 22075674,
+    "elapsed_sec": 3283.7676,
+    "errors": 0
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "dataset": "mix",
+  "num_docs": 61,
+  "llm_model": "deepseek-ai/deepseek-v4.1-flash-1017",
+  "embedding_model": "BAAI/bge-m3",
+  "chunk_size": 1200,
+  "max_gleaning": 1,
+  "working_dir": "/home/khanhchill/Workspace/NLP-CS221.R11/workspaces/lightrag_mix",
+  "elapsed_sec": 1427.64,
+  "storage_mb": 364.709,
+  "graph_stats": {
+    "nodes": 16538,
+    "edges": 19842,
+    "avg_degree": 2.4
+  },
+  "usage": {
+    "api_calls": 1166,
+    "prompt_tokens": 5160350,
+    "completion_tokens": 2005171,
+    "total_tokens": 7165521,
+    "elapsed_sec": 1427.6277,
+    "errors": 0
+  }
+}
