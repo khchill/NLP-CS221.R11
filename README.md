@@ -444,7 +444,7 @@ python -m src.plot_results
 | NaiveRAG vs **LightRAG** | 40.0% vs **60.0%** | **52.9%** vs 47.1% *(Cons: 76.2%)* | 32.4% vs **67.6%** | **56.4%** vs 43.6% *(Cons: 83.2%)* |
 | RQ-RAG vs **LightRAG** | 40.0% vs **60.0%** | 44.9% vs **55.1%** *(Cons: 81.0%)* | 32.4% vs **67.6%** | 45.2% vs **54.8%** *(Cons: 81.6%)* |
 | HyDE vs **LightRAG** | 42.4% vs **57.6%** | 35.1% vs **64.9%** *(Cons: 76.6%)* | 24.8% vs **75.2%** | 41.6% vs **58.4%** *(Cons: 79.2%)* |
-| GraphRAG vs **LightRAG** | **50.4%** vs 49.6% | 17.7% vs **82.3%** *(Cons: 96.0%)* | 45.2% vs **54.8%** | *(bỏ trên `agri` do chi phí Map-Reduce)* |
+| GraphRAG vs **LightRAG** | **50.4%** vs 49.6% | 17.7% vs **82.3%** *(Cons: 96.0%)* | 45.2% vs **54.8%** | **62.0%** vs 38.0% *(Cons: 88.0%; Emp: **79.2%** LightRAG)* |
 
 ### 9.2. Table 2 — Ablation Studies (Overall Win Rate % so với NaiveRAG)
 | Biến thể LightRAG | `mix` (Paper gốc) | `mix` (Nhóm — DeepSeek) | `agriculture` (Paper gốc) | `agriculture` (Nhóm — DeepSeek) |
@@ -475,6 +475,7 @@ python -m src.plot_results
 | **LightRAG (`mix`, paper chính)** | 1,166 | 5.16M + 2.01M = **7.17M** | **29.7k** *(hybrid)* / **14.7k** *(-Origin)* | **9.53 s** | 335.7 MB *(excl. cache)* |
 | **RAPTOR (`mix`, ngoài paper)** | **130** *(rẻ 9.0×)* | 0.63M + 0.03M = **0.66M** *(ít 10.8×)* | **~10.6k** *(top_k=10)* | **7.78 s** | **12.7 MB** |
 | **NaiveRAG / HyDE / RQ-RAG (`mix`)** | 0 LLM calls | **0 LLM tokens** *(chỉ embed GPU)* | 24.4k / ~13.2k / ~13.5k | 8.89 / 15.11 / 11.09 s | *(dùng chung VDB)* |
+| **GraphRAG (`agriculture`, trong paper)** | 16,007 | 27.83M + 7.65M = **35.48M** | ~75k *(60 comm. L0)* | 33.70 s | 143.4 MB *(Parquet)* |
 | **LightRAG (`agriculture`)** | 4,596 | 16.49M + 5.59M = **22.08M** | **30.5k** *(hybrid)* / **14.7k** *(-Origin)* | 13.92 s | 702.2 MB *(excl. cache)* |
 | **RAPTOR (`agriculture`, ngoài paper)** | **377** *(rẻ 12.2×)* | 2.03M + 0.09M = **2.13M** *(ít 10.4×)* | **~10.8k** *(top_k=10)* | **6.86 s** | **40.8 MB** |
 
@@ -487,7 +488,7 @@ python -m src.plot_results
 | Nhóm phương pháp | Hoạt động TỐT ở đâu? | Hoạt động KHÔNG TỐT ở đâu? |
 | :--- | :--- | :--- |
 | **LightRAG** *(Paper chính — Dual-level Graph)* | • Câu hỏi đa thực thể, liên kết chéo nhiều tài liệu & cần **bằng chứng định lượng cụ thể** (VD: `Agriculture Q#2`, thắng tuyệt đối 77 vs 22 câu trước RAPTOR).<br>• Môi trường dữ liệu **cập nhật liên tục** (chèn 75k tokens ổn định 115–163s).<br>• Tập dữ liệu lớn (khoảng cách thắng RAPTOR tăng từ `66.7%` lên `72.0%`). | • **Chi phí Indexing gấp 10.4–10.8× RAPTOR** (22.08M vs 2.13M tokens trên `agri`).<br>• **Nhạy cảm với chất lượng LLM trích xuất KG** (lỗi delimiter của `deepseek-v4.1-flash` làm giảm điểm nhánh thuần đồ thị `-Origin` còn ~28%).<br>• **Nhạy cảm với Prompt** (prompt từ chối quá gắt của `v1.5.9` làm từ chối 14–32 câu). |
-| **GraphRAG** *(Baseline trong paper)* | • Tạo được bản đồ cộng đồng phân cấp rõ cấu trúc (3,475 communities trên `mix`). | • **Đốt token & thời gian cực lớn:** Indexing `mix` tốn **22.00M tokens / 10,434 calls** (gấp 3.1× LightRAG, 33.2× RAPTOR); truy vấn chậm `26.10s/câu` và thua LightRAG `17.7%` vs `82.3%`. |
+| **GraphRAG** *(Baseline trong paper)* | • Mạnh khi kho tài liệu **đồng nhất một chuyên ngành lớn** (`agriculture`: 4,146 cộng đồng, thắng `62.0%` Overall nhờ tổng hợp đa góc nhìn rộng `Comp 67.2%`, `Div 74.0%`, độ dài TB 1,315 từ/câu). | • **Chi phí & độ trễ rất lớn:** Indexing tốn **22.00M tokens (`mix`)** và **35.48M tokens / 16,007 calls / 99.5 phút (`agri`)**; truy vấn chậm `26.10–33.70s/câu`.<br>• Yếu rõ trên tập đa lĩnh vực phân mảnh (`mix`: thua `17.7% vs 82.3%`) và thiếu hướng dẫn hành động cụ thể (**Empowerment trên `agri` thua LightRAG `20.8% vs 79.2%`**). |
 | **NaiveRAG / HyDE / RQ-RAG** *(Baseline trong paper)* | • **0 LLM token khi Indexing**; NaiveRAG rất mạnh khi ngân sách context lớn (`chunk_top_k=20`, ~25k tok/câu) kết hợp embedding `BAAI/bge-m3`. | • Khi bị giới hạn `top_k=10` (`HyDE`/`RQ-RAG`), thiếu ngữ cảnh liên kết nên thua rõ LightRAG (`64.9%`/`58.4%` và `55.1%`/`54.8%`). HyDE chậm (`15.1s`) và dễ nhiễu nếu tài liệu giả định bị hallucination. |
 | **RAPTOR (ICLR 2024)** *(Ngoài paper — Phần 2)* | • **Siêu tiết kiệm chi phí:** Indexing rẻ hơn LightRAG **10.4–10.8× tokens** (0.66M / 2.13M), query nhẹ nhất (**~10.7k tok/câu**, `6.86s–7.78s`), đĩa nhẹ **20–28×**.<br>• Mạnh ở câu hỏi **tổng hợp chủ đề khái quát thuần túy** (VD: `Agriculture Q#7` & `Q#8`). | • **Nén mất mát (Lossy Compression):** Tóm tắt đệ quy 4 tầng làm rơi rớt số liệu cụ thể (Comprehensiveness thua LightRAG tới `23.6%` vs `76.4%` trên `agri`).<br>• **Khó nối thực thể nằm ở hai nhánh cụm khác nhau** và **khó cập nhật dữ liệu mới** (phải tái phân cụm UMAP/GMM). |
 

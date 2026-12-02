@@ -1,0 +1,8 @@
+{
+  "dataset": "agriculture",
+  "method": "graphrag",
+  "community_level": 0,
+  "num_queries": 125,
+  "avg_query_time_sec": 33.704,
+  "storage_mb": 143.405
+}

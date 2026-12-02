@@ -1,0 +1,21 @@
+{
+  "dataset": "agriculture",
+  "method": "graphrag",
+  "elapsed_sec": 5971.44,
+  "storage_mb": 143.405,
+  "root": "/home/khanhchill/Workspace/NLP-CS221.R11/workspaces/graphrag_agriculture",
+  "llm_api_calls": 16007,
+  "embedding_api_calls": 1888,
+  "prompt_tokens": 27825717,
+  "completion_tokens": 7649835,
+  "total_tokens": 35475552,
+  "community_reports_total": 4146,
+  "community_reports_by_level": {
+    "0": 60,
+    "1": 679,
+    "2": 2104,
+    "3": 1208,
+    "4": 91,
+    "5": 4
+  }
+}

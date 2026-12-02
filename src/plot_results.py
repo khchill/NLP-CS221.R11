@@ -245,6 +245,87 @@ def plot_summary_charts(summaries: list[dict], fig_dir: Path, bench_dir: Path) -
         plt.close(fig)
         print(f"[OK] Saved chart -> {out_png}")
 
+    # 3. Combined Token Consumption Chart (Indexing across both datasets + Query Avg)
+    idx_labels = [
+        "GraphRAG\n(mix)",
+        "LightRAG\n(mix)",
+        "RAPTOR\n(mix)",
+        "GraphRAG\n(agri)",
+        "LightRAG\n(agri)",
+        "RAPTOR\n(agri)",
+    ]
+    idx_in = np.array([16.80, 5.16, 0.63, 27.83, 16.49, 2.03])
+    idx_out = np.array([5.20, 2.01, 0.03, 7.65, 5.59, 0.09])
+    idx_calls = ["10,434 calls", "1,166 calls", "130 calls", "16,007 calls", "4,596 calls", "377 calls"]
+
+    q_labels = [
+        "RAPTOR\n(top_k=10)",
+        "HyDE / RQ\n(top_k=10)",
+        "LightRAG\n(-Origin)",
+        "NaiveRAG\n(top_k=20)",
+        "LightRAG\n(hybrid)",
+        "GraphRAG\n(Global L0)",
+    ]
+    q_vals = [10.7, 13.3, 14.7, 25.3, 30.1, 85.0]
+    q_texts = ["~11k", "~13k", "14.7k", "25.3k", "30.1k", "~75–95k"]
+    q_colors = ["#52A447", "#6FB7B7", "#B07AA1", "#9A9A9A", "#FF7A45", "#E15759"]
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14.0, 4.9), dpi=220)
+    x1 = np.arange(len(idx_labels))
+    w1 = 0.56
+    ax1.bar(x1, idx_in, w1, label="Input Tokens (M)", color="#4C78A8")
+    ax1.bar(x1, idx_out, w1, bottom=idx_in, label="Output Tokens (M)", color="#F58518")
+    for xi, tin, tout, cl in zip(x1, idx_in, idx_out, idx_calls):
+        tot = tin + tout
+        ax1.annotate(
+            f"{tot:.2f}M\n({cl})",
+            xy=(xi, tot),
+            xytext=(0, 3),
+            textcoords="offset points",
+            ha="center",
+            va="bottom",
+            fontsize=8.2,
+            fontweight="bold",
+        )
+    ax1.set_title("Indexing Token Consumption (Measured)", fontweight="bold", fontsize=12)
+    ax1.set_ylabel("Total Tokens (Millions)", fontsize=10.5)
+    ax1.set_xticks(x1)
+    ax1.set_xticklabels(idx_labels, fontsize=9)
+    ax1.set_ylim(0, 43)
+    ax1.legend(loc="upper left", frameon=True, fontsize=9.5)
+
+    x2 = np.arange(len(q_labels))
+    bars2 = ax2.bar(x2, q_vals, color=q_colors, width=0.58)
+    for bar, txt in zip(bars2, q_texts):
+        h = bar.get_height()
+        ax2.annotate(
+            txt,
+            xy=(bar.get_x() + bar.get_width() / 2, h),
+            xytext=(0, 3),
+            textcoords="offset points",
+            ha="center",
+            va="bottom",
+            fontsize=9,
+            fontweight="bold",
+        )
+    ax2.set_title("Average Tokens per Query (125 Queries)", fontweight="bold", fontsize=12)
+    ax2.set_ylabel("Tokens / Query (Thousands)", fontsize=10.5)
+    ax2.set_xticks(x2)
+    ax2.set_xticklabels(q_labels, fontsize=9)
+    ax2.set_ylim(0, 105)
+
+    fig.suptitle(
+        "Token Consumption Analysis: Paper Methods vs. RAPTOR Extension (DeepSeek-v4.1-flash)",
+        fontweight="bold",
+        fontsize=13,
+        y=0.98,
+    )
+    fig.tight_layout(rect=[0, 0, 1, 0.94])
+    out_tok_png = fig_dir / "summary_token_consumption.png"
+    fig.savefig(out_tok_png)
+    plt.close(fig)
+    print(f"[OK] Saved chart -> {out_tok_png}")
+
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Plot evaluation & benchmark results.")

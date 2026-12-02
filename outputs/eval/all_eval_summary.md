@@ -2,6 +2,7 @@
 
 | Dataset | Comparison | Judge | Pos. Consistency | Overall (M1 vs M2) |
 | :--- | :--- | :--- | :---: | :---: |
+| `agriculture` | `graphrag` vs `lightrag_hybrid` | `zai-org/glm-5.3-flash` | 88.0% | **62.0%** vs **38.0%** |
 | `agriculture` | `hyde` vs `lightrag_hybrid` | `zai-org/glm-5.3-flash` | 79.2% | **41.6%** vs **58.4%** |
 | `agriculture` | `naive` vs `lightrag_global` | `zai-org/glm-5.3-flash` | 77.6% | **59.2%** vs **40.8%** |
 | `agriculture` | `naive` vs `lightrag_hybrid` | `zai-org/glm-5.3-flash` | 83.2% | **56.4%** vs **43.6%** |
