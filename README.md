@@ -7,6 +7,17 @@
 
 > **Bài báo gốc:** *LightRAG: Simple and Fast Retrieval-Augmented Generation* — Zirui Guo, Lianghao Xia, Yanhua Yu, Tu Ao, Chao Huang (*Findings of the Association for Computational Linguistics: EMNLP 2025*, pp. 10746–10761).
 
+### Thông tin Thực hiện
+- **Đơn vị:** Trường Đại học Công nghệ Thông tin — Đại học Quốc gia TP. Hồ Chí Minh (UIT — VNU-HCM)
+- **Môn học:** Xử lý Ngôn ngữ Tự nhiên (`CS221.R11`)
+
+| STT | Họ và tên | MSSV |
+| :-: | :--- | :---: |
+| 1 | Nguyễn Khánh Hưng | `24520607` |
+| 2 | Trần Mạnh Hùng | `24520630` |
+| 3 | Huỳnh Quang Hưng | `24520591` |
+| 4 | Trịnh Minh Huân | `24520582` |
+
 ---
 
 ## Mục lục
