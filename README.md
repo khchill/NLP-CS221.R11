@@ -1,5 +1,6 @@
 # NLP-CS221.R11 — Tái hiện, Mở rộng & Phân tích Bài báo LightRAG (EMNLP 2025 Findings)
 
+[![Repository](https://img.shields.io/badge/GitHub-NLP--CS221.R11-181717)](https://github.com/khchill/NLP-CS221.R11)
 [![Paper](https://img.shields.io/badge/EMNLP_2025_Findings-LightRAG-blue)](docs/2025.findings-emnlp.568.pdf)
 [![Upstream](https://img.shields.io/badge/GitHub-HKUDS%2FLightRAG-black)](https://github.com/HKUDS/LightRAG)
 [![Extension](https://img.shields.io/badge/Extension-RAPTOR_(ICLR_2024)-orange)](https://github.com/parthsarthi03/raptor)
@@ -10,6 +11,7 @@
 ### Thông tin Thực hiện
 - **Đơn vị:** Trường Đại học Công nghệ Thông tin — Đại học Quốc gia TP. Hồ Chí Minh (UIT — VNU-HCM)
 - **Môn học:** Xử lý Ngôn ngữ Tự nhiên (`CS221.R11`)
+- **Mã nguồn (GitHub):** https://github.com/khchill/NLP-CS221.R11
 
 | STT | Họ và tên | MSSV |
 | :-: | :--- | :---: |
@@ -246,7 +248,7 @@ JUDGE_LLM_MODEL=zai-org/glm-5.3-flash
 JUDGE_LLM_RPS_LIMIT=4.0
 JUDGE_LLM_MAX_ASYNC=4
 
-# 3. Embedding Model (Local GPU miễn phí — hoặc đổi EMBEDDING_PROVIDER=api nếu portal có /v1/embeddings)
+# 3. Embedding Model (Local GPU — hoặc đổi EMBEDDING_PROVIDER=api nếu portal có /v1/embeddings)
 EMBEDDING_PROVIDER=local
 EMBEDDING_MODEL=BAAI/bge-m3
 EMBEDDING_DIM=1024
@@ -383,9 +385,11 @@ python -m src.step1_index_lightrag --dataset agriculture
 python -m src.step2_generate_queries --dataset mix
 python -m src.step2_generate_queries --dataset agriculture
 
-# 1.3. Truy vấn LightRAG full (hybrid), 3 Ablations (local=-High, global=-Low, no_origin=-Origin) & NaiveRAG
-python -m src.step3_query_lightrag --dataset mix --modes hybrid local global naive no_origin
-python -m src.step3_query_lightrag --dataset agriculture --modes hybrid local global naive no_origin
+# 1.3. Truy vấn LightRAG full (hybrid), 3 Ablations (local=-High, global=-Low, no_origin=-Origin) & NaiveRAG (top_k=10 đồng nhất)
+python -m src.step3_query_lightrag --dataset mix --modes hybrid local global no_origin
+python -m src.step3_query_lightrag --dataset mix --modes naive --chunk_top_k 10 --tag topk10
+python -m src.step3_query_lightrag --dataset agriculture --modes hybrid local global no_origin
+python -m src.step3_query_lightrag --dataset agriculture --modes naive --chunk_top_k 10 --tag topk10
 ```
 
 ### Bước 2: Chạy các Baselines thiếu trong Repo gốc (`HyDE`, `RQ-RAG`, `Microsoft GraphRAG`)
@@ -436,23 +440,23 @@ python -m src.plot_results
 
 ## 9. Bảng Kết quả Đối chiếu (Paper gốc vs Thực nghiệm Nhóm)
 
-> *Số liệu cột **Paper gốc** trích từ Table 1, 2, 5, 6, 7 của [2025.findings-emnlp.568.pdf](docs/2025.findings-emnlp.568.pdf) (`gpt-4o-mini` + `text-embedding-3-small`). Số liệu cột **Nhóm** được đo thực tế trên `deepseek-ai/deepseek-v4.1-flash-1017` + Local GPU `BAAI/bge-m3` + Independent Judge `zai-org/glm-5.3-flash` với **2-pass Position Swapping** (250 lượt chấm/cặp) và `UNIFIED_RAG_SYSTEM_PROMPT` đồng nhất cho mọi phương pháp.*
+> *Số liệu cột **Paper gốc** trích từ Table 1, 2, 5, 6, 7 của [2025.findings-emnlp.568.pdf](docs/2025.findings-emnlp.568.pdf) (`gpt-4o-mini` + `text-embedding-3-small`). Số liệu cột **Nhóm** được đo thực tế trên `deepseek-ai/deepseek-v4.1-flash-1017` + Local GPU `BAAI/bge-m3` + Independent Judge `zai-org/glm-5.3-flash` với **2-pass Position Swapping** (250 lượt chấm/cặp), `UNIFIED_RAG_SYSTEM_PROMPT` đồng nhất cho mọi phương pháp và **cùng mức `top_k=10`** cho toàn bộ các baseline dựa trên chunk (`NaiveRAG`, `RQ-RAG`, `HyDE`, `RAPTOR`).*
 
 ### 9.1. Table 1 — Overall Win Rate (%) của Baselines vs LightRAG (`hybrid`)
 | So sánh (Baseline vs LightRAG) | `mix` (Paper gốc) | `mix` (Nhóm — DeepSeek) | `agriculture` (Paper gốc) | `agriculture` (Nhóm — DeepSeek) |
 | :--- | :---: | :---: | :---: | :---: |
-| NaiveRAG vs **LightRAG** | 40.0% vs **60.0%** | **52.9%** vs 47.1% *(Cons: 76.2%)* | 32.4% vs **67.6%** | **56.4%** vs 43.6% *(Cons: 83.2%)* |
+| NaiveRAG (`top_k=10`) vs **LightRAG** | 40.0% vs **60.0%** | 47.1% vs **52.9%** *(Cons: 69.8%)* | 32.4% vs **67.6%** | 49.2% vs **50.8%** *(Cons: 76.0%)* |
 | RQ-RAG vs **LightRAG** | 40.0% vs **60.0%** | 44.9% vs **55.1%** *(Cons: 81.0%)* | 32.4% vs **67.6%** | 45.2% vs **54.8%** *(Cons: 81.6%)* |
 | HyDE vs **LightRAG** | 42.4% vs **57.6%** | 35.1% vs **64.9%** *(Cons: 76.6%)* | 24.8% vs **75.2%** | 41.6% vs **58.4%** *(Cons: 79.2%)* |
 | GraphRAG vs **LightRAG** | **50.4%** vs 49.6% | 17.7% vs **82.3%** *(Cons: 96.0%)* | 45.2% vs **54.8%** | **62.0%** vs 38.0% *(Cons: 88.0%; Emp: **79.2%** LightRAG)* |
 
-### 9.2. Table 2 — Ablation Studies (Overall Win Rate % so với NaiveRAG)
+### 9.2. Table 2 — Ablation Studies (Overall Win Rate % so với NaiveRAG `top_k=10`)
 | Biến thể LightRAG | `mix` (Paper gốc) | `mix` (Nhóm — DeepSeek) | `agriculture` (Paper gốc) | `agriculture` (Nhóm — DeepSeek) |
 | :--- | :---: | :---: | :---: | :---: |
-| **Full LightRAG (`hybrid`)** | **60.0%** | 47.1% *(Comp: 48.8%)* | **67.6%** | 43.6% *(Comp: 49.6%)* |
-| `-High` (`local` only) | 57.6% | **50.6%** *(Comp: 55.9%)* | 64.8% | **43.8%** *(Comp: 46.6%)* |
-| `-Low` (`global` only) | 64.8% | 27.3% *(Comp: 24.9%)* | 65.2% | 40.8% *(Comp: 41.2%)* |
-| `-Origin` (`no_origin`, bỏ chunks gốc) | 55.6% | 27.9% *(Comp: 30.4%)* | 74.4% | 27.6% *(Comp: 34.8%)* |
+| **Full LightRAG (`hybrid`)** | **60.0%** | **52.9%** *(Comp: 54.2%)* | **67.6%** | **50.8%** *(Comp: 57.7%)* |
+| `-High` (`local` only) | 57.6% | **53.9%** *(Comp: 62.5%)* | 64.8% | **56.3%** *(Comp: 60.8%)* |
+| `-Low` (`global` only) | 64.8% | 33.1% *(Comp: 31.0%)* | 65.2% | **56.5%** *(Comp: 57.7%)* |
+| `-Origin` (`no_origin`, bỏ chunks gốc) | 55.6% | 33.8% *(Comp: 37.9%)* | 74.4% | 38.2% *(Comp: 47.6%)* |
 
 ### 9.3. Phần 2 (Mở rộng) — **RAPTOR (ICLR 2024)** vs **LightRAG**
 | Tiêu chí (Judge: `glm-5.3-flash`, 2-pass Position Swap) | `mix`: RAPTOR vs **LightRAG** | `agriculture`: RAPTOR vs **LightRAG** |
@@ -474,10 +478,11 @@ python -m src.plot_results
 | **GraphRAG (`mix`, trong paper)** | 10,434 | 16.80M + 5.20M = **22.00M** | ~95k *(92 comm. L0)* | 26.10 s | 90.1 MB *(Parquet)* |
 | **LightRAG (`mix`, paper chính)** | 1,166 | 5.16M + 2.01M = **7.17M** | **29.7k** *(hybrid)* / **14.7k** *(-Origin)* | **9.53 s** | 335.7 MB *(excl. cache)* |
 | **RAPTOR (`mix`, ngoài paper)** | **130** *(rẻ 9.0×)* | 0.63M + 0.03M = **0.66M** *(ít 10.8×)* | **~10.6k** *(top_k=10)* | **7.78 s** | **12.7 MB** |
-| **NaiveRAG / HyDE / RQ-RAG (`mix`)** | 0 LLM calls | **0 LLM tokens** *(chỉ embed GPU)* | 24.4k / ~13.2k / ~13.5k | 8.89 / 15.11 / 11.09 s | *(dùng chung VDB)* |
+| **NaiveRAG / HyDE / RQ-RAG (`mix`)** | 0 LLM calls | **0 LLM tokens** *(chỉ embed GPU)* | 12.7k / ~13.2k / ~13.5k *(đều `top_k=10`)* | 9.77 / 15.11 / 11.09 s | *(dùng chung VDB)* |
 | **GraphRAG (`agriculture`, trong paper)** | 16,007 | 27.83M + 7.65M = **35.48M** | ~75k *(60 comm. L0)* | 33.70 s | 143.4 MB *(Parquet)* |
 | **LightRAG (`agriculture`)** | 4,596 | 16.49M + 5.59M = **22.08M** | **30.5k** *(hybrid)* / **14.7k** *(-Origin)* | 13.92 s | 702.2 MB *(excl. cache)* |
 | **RAPTOR (`agriculture`, ngoài paper)** | **377** *(rẻ 12.2×)* | 2.03M + 0.09M = **2.13M** *(ít 10.4×)* | **~10.8k** *(top_k=10)* | **6.86 s** | **40.8 MB** |
+| **NaiveRAG / HyDE / RQ-RAG (`agriculture`)** | 0 LLM calls | **0 LLM tokens** *(chỉ embed GPU)* | 13.6k *(NaiveRAG `top_k=10`)* | 9.59 / 13.77 / 10.32 s | *(dùng chung VDB)* |
 
 - **Chèn tăng dần 5 tài liệu mới trên `agriculture` (75,000 tokens/doc — tái hiện Table 5):**
   - Doc 1: `163.3s` (163 calls, `26.6 MB`) → Doc 2: `139.0s` (149 calls, `60.1 MB`) → Doc 3: `115.3s` (147 calls, `87.3 MB`) → Doc 4: `124.9s` (154 calls, `112.2 MB`) → Doc 5: `116.8s` (162 calls, `140.7 MB`).
@@ -487,12 +492,12 @@ python -m src.plot_results
 
 | Nhóm phương pháp | Hoạt động TỐT ở đâu? | Hoạt động KHÔNG TỐT ở đâu? |
 | :--- | :--- | :--- |
-| **LightRAG** *(Paper chính — Dual-level Graph)* | • Câu hỏi đa thực thể, liên kết chéo nhiều tài liệu & cần **bằng chứng định lượng cụ thể** (VD: `Agriculture Q#2`, thắng tuyệt đối 77 vs 22 câu trước RAPTOR).<br>• Môi trường dữ liệu **cập nhật liên tục** (chèn 75k tokens ổn định 115–163s).<br>• Tập dữ liệu lớn (khoảng cách thắng RAPTOR tăng từ `66.7%` lên `72.0%`). | • **Chi phí Indexing gấp 10.4–10.8× RAPTOR** (22.08M vs 2.13M tokens trên `agri`).<br>• **Nhạy cảm với chất lượng LLM trích xuất KG** (lỗi delimiter của `deepseek-v4.1-flash` làm giảm điểm nhánh thuần đồ thị `-Origin` còn ~28%).<br>• **Nhạy cảm với Prompt** (prompt từ chối quá gắt của `v1.5.9` làm từ chối 14–32 câu). |
+| **LightRAG** *(Paper chính — Dual-level Graph)* | • Câu hỏi đa thực thể, liên kết chéo nhiều tài liệu & cần **bằng chứng định lượng cụ thể** (VD: `Agriculture Q#2`, thắng tuyệt đối 77 vs 22 câu trước RAPTOR).<br>• Môi trường dữ liệu **cập nhật liên tục** (chèn 75k tokens ổn định 115–163s).<br>• Vượt toàn bộ baseline ở `top_k=10` (`52.9%–82.3%` trên `mix`, `50.8%–72.0%` trên `agri`). | • **Chi phí Indexing gấp 10.4–10.8× RAPTOR** (22.08M vs 2.13M tokens trên `agri`).<br>• **Nhạy cảm với chất lượng LLM trích xuất KG** (lỗi delimiter của `deepseek-v4.1-flash` làm nhánh thuần đồ thị `-Origin` chỉ đạt `33.8%–38.2%` so với Naive `top_k=10`).<br>• **Nhạy cảm với Prompt** (prompt từ chối quá gắt của `v1.5.9` làm từ chối 14–32 câu). |
 | **GraphRAG** *(Baseline trong paper)* | • Mạnh khi kho tài liệu **đồng nhất một chuyên ngành lớn** (`agriculture`: 4,146 cộng đồng, thắng `62.0%` Overall nhờ tổng hợp đa góc nhìn rộng `Comp 67.2%`, `Div 74.0%`, độ dài TB 1,315 từ/câu). | • **Chi phí & độ trễ rất lớn:** Indexing tốn **22.00M tokens (`mix`)** và **35.48M tokens / 16,007 calls / 99.5 phút (`agri`)**; truy vấn chậm `26.10–33.70s/câu`.<br>• Yếu rõ trên tập đa lĩnh vực phân mảnh (`mix`: thua `17.7% vs 82.3%`) và thiếu hướng dẫn hành động cụ thể (**Empowerment trên `agri` thua LightRAG `20.8% vs 79.2%`**). |
-| **NaiveRAG / HyDE / RQ-RAG** *(Baseline trong paper)* | • **0 LLM token khi Indexing**; NaiveRAG rất mạnh khi ngân sách context lớn (`chunk_top_k=20`, ~25k tok/câu) kết hợp embedding `BAAI/bge-m3`. | • Khi bị giới hạn `top_k=10` (`HyDE`/`RQ-RAG`), thiếu ngữ cảnh liên kết nên thua rõ LightRAG (`64.9%`/`58.4%` và `55.1%`/`54.8%`). HyDE chậm (`15.1s`) và dễ nhiễu nếu tài liệu giả định bị hallucination. |
-| **RAPTOR (ICLR 2024)** *(Ngoài paper — Phần 2)* | • **Siêu tiết kiệm chi phí:** Indexing rẻ hơn LightRAG **10.4–10.8× tokens** (0.66M / 2.13M), query nhẹ nhất (**~10.7k tok/câu**, `6.86s–7.78s`), đĩa nhẹ **20–28×**.<br>• Mạnh ở câu hỏi **tổng hợp chủ đề khái quát thuần túy** (VD: `Agriculture Q#7` & `Q#8`). | • **Nén mất mát (Lossy Compression):** Tóm tắt đệ quy 4 tầng làm rơi rớt số liệu cụ thể (Comprehensiveness thua LightRAG tới `23.6%` vs `76.4%` trên `agri`).<br>• **Khó nối thực thể nằm ở hai nhánh cụm khác nhau** và **khó cập nhật dữ liệu mới** (phải tái phân cụm UMAP/GMM). |
+| **NaiveRAG / HyDE / RQ-RAG** *(Baseline trong paper)* | • **0 LLM token khi Indexing**; khi cấp ngân sách lớn (`chunk_top_k=20` mặc định của `v1.5.9`, ~24.4–26.2k tok/câu) + `BAAI/bge-m3`, NaiveRAG thậm chí vượt nhẹ LightRAG (`52.9%–56.4%`). | • Khi cố định công bằng **`top_k=10`** (~12.7–13.6k tok/câu), cả `NaiveRAG` (`47.1%`/`49.2%`), `RQ-RAG` (`44.9%`/`45.2%`) và `HyDE` (`35.1%`/`41.6%`) đều **thua LightRAG** do thiếu liên kết đa thực thể giữa nhiều tài liệu. |
+| **RAPTOR (ICLR 2024)** *(Ngoài paper — Phần 2)* | • **Tiết kiệm chi phí vượt trội:** Indexing rẻ hơn LightRAG **10.4–10.8× tokens** (0.66M / 2.13M), query nhẹ nhất (**~10.7k tok/câu**, `6.86s–7.78s`), đĩa nhẹ **20–28×**.<br>• Mạnh ở câu hỏi **tổng hợp chủ đề khái quát thuần túy** (VD: `Agriculture Q#7` & `Q#8`). | • **Nén mất mát (Lossy Compression):** Tóm tắt đệ quy 4 tầng làm rơi rớt số liệu cụ thể (Comprehensiveness thua LightRAG tới `23.6%` vs `76.4%` trên `agri`).<br>• **Khó nối thực thể nằm ở hai nhánh cụm khác nhau** và **khó cập nhật dữ liệu mới** (phải tái phân cụm UMAP/GMM). |
 
-1. **Tổng kết nguyên nhân khác biệt so với Paper gốc:** (i) `LightRAG v1.5.9` đặt `DEFAULT_CHUNK_TOP_K = 20` (~24k tokens văn bản gốc) kết hợp embedding mạnh `BAAI/bge-m3` đẩy điểm `NaiveRAG` lên cao hơn paper (`52.9%–56.4%`); (ii) lỗi thiếu delimiter `COMPLETE|>` khi trích xuất KG bằng `deepseek-v4.1-flash` làm giảm điểm nhánh thuần KG (`-Origin`, `global`); (iii) **Ablation độ nhạy prompt `v1.5.9`** (lưu tại `outputs/archive_mix_v159_default/`) chứng minh prompt từ chối mặc định của bản 2026 gây lệch nghiêm trọng (`rq_rag` thắng `96%` → đảo chiều còn `44.9%` sau khi đồng nhất `UNIFIED_RAG_SYSTEM_PROMPT`).
+1. **Tổng kết nguyên nhân khác biệt so với Paper gốc:** (i) Khi đưa `NaiveRAG` về **`top_k=10`** (~12.7k–13.6k tok/câu, đồng bộ với `RQ-RAG`, `HyDE`, `RAPTOR`), **LightRAG (`hybrid`) thắng lại toàn bộ baseline dựa trên chunk trên cả `mix` (`52.9%`) và `agriculture` (`50.8%`)** — chứng minh mức lệch trước đó bắt nguồn từ việc `LightRAG v1.5.9` đặt `DEFAULT_CHUNK_TOP_K = 20` (~25k tok/câu); (ii) lỗi thiếu delimiter `COMPLETE|>` khi trích xuất KG bằng `deepseek-v4.1-flash` làm giảm điểm nhánh thuần KG (`-Origin` `33.8%–38.2%`, `-Low` trên `mix` `33.1%`); (iii) **Ablation độ nhạy prompt `v1.5.9`** (lưu tại `outputs/archive_mix_v159_default/`) chứng minh prompt từ chối mặc định của bản 2026 gây lệch nghiêm trọng (`rq_rag` thắng `96%` → đảo chiều còn `44.9%` sau khi đồng nhất `UNIFIED_RAG_SYSTEM_PROMPT`).
 
 ---
 

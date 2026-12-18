@@ -46,16 +46,21 @@ def strip_original_chunks_from_context(context: str) -> str:
     return cleaned.strip()
 
 
-async def answer_with_unified_prompt(rag, query: str, mode: str) -> tuple[str, str]:
+async def answer_with_unified_prompt(
+    rag, query: str, mode: str, chunk_top_k: int | None = None
+) -> tuple[str, str]:
     """Retrieve context via LightRAG (exact paper mode) and synthesize using UNIFIED_RAG_SYSTEM_PROMPT."""
     retrieval_mode = "hybrid" if mode == "no_origin" else mode
+    effective_chunk_top_k = (
+        0 if mode == "no_origin" else (chunk_top_k if chunk_top_k is not None else CFG.chunk_top_k)
+    )
     raw_ctx = await rag.aquery(
         query,
         param=QueryParam(
             mode=retrieval_mode,
             only_need_context=True,
             top_k=CFG.top_k,
-            chunk_top_k=0 if mode == "no_origin" else CFG.chunk_top_k,
+            chunk_top_k=effective_chunk_top_k,
         ),
     )
     ctx = strip_original_chunks_from_context(raw_ctx or "") if mode == "no_origin" else (raw_ctx or "")
@@ -85,6 +90,8 @@ async def run_queries(
     limit: int | None = None,
     working_dir: str | None = None,
     save_context: bool = False,
+    chunk_top_k: int | None = None,
+    tag: str = "",
 ) -> None:
     q_path = CFG.data_dir / "questions" / f"{dataset}_questions.txt"
     if not q_path.exists():
@@ -100,7 +107,15 @@ async def run_queries(
 
     try:
         for mode in modes:
-            out_name = f"{dataset}_lightrag_{mode}.json" if mode != "naive" else f"{dataset}_naive.json"
+            effective_chunk_top_k = (
+                0 if mode == "no_origin" else (chunk_top_k if chunk_top_k is not None else CFG.chunk_top_k)
+            )
+            suffix = f"_{tag}" if tag else ""
+            out_name = (
+                f"{dataset}_lightrag_{mode}{suffix}.json"
+                if mode != "naive"
+                else f"{dataset}_naive{suffix}.json"
+            )
             out_path = CFG.outputs_dir / "answers" / out_name
             existing = _load_existing(out_path)
 
@@ -110,7 +125,10 @@ async def run_queries(
             total_completion_tokens = 0
             total_calls = 0
 
-            print(f"\n=== Running mode='{mode}' on dataset='{dataset}' ({len(queries)} queries) ===", flush=True)
+            print(
+                f"\n=== Running mode='{mode}' (chunk_top_k={effective_chunk_top_k}) on dataset='{dataset}' ({len(queries)} queries) ===",
+                flush=True,
+            )
             sem = asyncio.Semaphore(8)
             results_map: dict[int, dict] = {}
 
@@ -121,7 +139,9 @@ async def run_queries(
                 async with sem:
                     q_t0 = time.perf_counter()
                     try:
-                        ans, ctx_text = await answer_with_unified_prompt(rag, q, mode)
+                        ans, ctx_text = await answer_with_unified_prompt(
+                            rag, q, mode, chunk_top_k=chunk_top_k
+                        )
                         err = None
                     except Exception as exc:
                         ans, ctx_text = "", None
@@ -164,6 +184,7 @@ async def run_queries(
             bench_summary = {
                 "dataset": dataset,
                 "mode": mode,
+                "chunk_top_k": effective_chunk_top_k,
                 "num_queries": len(results),
                 "avg_query_time_sec": avg_latency,
                 "total_api_calls": total_calls,
@@ -175,7 +196,7 @@ async def run_queries(
             }
             save_json(
                 bench_summary,
-                CFG.outputs_dir / "benchmarks" / f"query_{dataset}_{mode}.json",
+                CFG.outputs_dir / "benchmarks" / f"query_{dataset}_{mode}{suffix}.json",
             )
             print(f"[DONE] mode='{mode}' -> {out_path} (avg_query_time={avg_latency}s)")
     finally:
@@ -194,8 +215,20 @@ def main() -> None:
     parser.add_argument("--limit", type=int, default=None, help="Optional query limit for smoke tests.")
     parser.add_argument("--working_dir", type=str, default=None)
     parser.add_argument("--save_context", action="store_true", help="Also save retrieved context for Case Studies.")
+    parser.add_argument("--chunk_top_k", type=int, default=None, help="Override chunk_top_k for retrieval.")
+    parser.add_argument("--tag", type=str, default="", help="Optional suffix tag for output answer/benchmark files.")
     args = parser.parse_args()
-    asyncio.run(run_queries(args.dataset, args.modes, args.limit, args.working_dir, args.save_context))
+    asyncio.run(
+        run_queries(
+            args.dataset,
+            args.modes,
+            args.limit,
+            args.working_dir,
+            args.save_context,
+            args.chunk_top_k,
+            args.tag,
+        )
+    )
 
 
 if __name__ == "__main__":

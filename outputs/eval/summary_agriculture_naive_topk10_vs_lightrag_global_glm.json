@@ -1,0 +1,43 @@
+{
+  "dataset": "agriculture",
+  "m1": "naive_topk10",
+  "m2": "lightrag_global",
+  "judge_model": "zai-org/glm-5.3-flash",
+  "position_swapped": true,
+  "position_consistency_pct": 73.55,
+  "win_rates": {
+    "Comprehensiveness": {
+      "naive_topk10": 42.28,
+      "lightrag_global": 57.72,
+      "valid_votes": 246,
+      "invalid_votes": 4
+    },
+    "Diversity": {
+      "naive_topk10": 53.25,
+      "lightrag_global": 46.75,
+      "valid_votes": 246,
+      "invalid_votes": 4
+    },
+    "Empowerment": {
+      "naive_topk10": 44.31,
+      "lightrag_global": 55.69,
+      "valid_votes": 246,
+      "invalid_votes": 4
+    },
+    "Overall Winner": {
+      "naive_topk10": 43.5,
+      "lightrag_global": 56.5,
+      "valid_votes": 246,
+      "invalid_votes": 4
+    }
+  },
+  "judge_usage": {
+    "api_calls": 279,
+    "prompt_tokens": 511525,
+    "completion_tokens": 739410,
+    "total_tokens": 1250935,
+    "elapsed_sec": 0.0,
+    "errors": 0
+  },
+  "detail_jsonl": "/home/khanhchill/Workspace/NLP-CS221.R11/outputs/eval/eval_agriculture_naive_topk10_vs_lightrag_global_glm.jsonl"
+}

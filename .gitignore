@@ -6,9 +6,11 @@
 .env.*.local
 
 # =====================================================================
-# Presentation Demo Slides (per project requirement)
+# Presentation Demo Slides & Local Translation Notes (per project requirement)
 # =====================================================================
 demoslide/
+slide_report/
+LightRAG_Dich_va_Giai_thich.md
 
 # =====================================================================
 # Python / Virtual Environments / Caches

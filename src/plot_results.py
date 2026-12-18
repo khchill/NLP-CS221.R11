@@ -184,8 +184,8 @@ def plot_summary_charts(summaries: list[dict], fig_dir: Path, bench_dir: Path) -
 
         lat_specs = [
             ("RAPTOR", "query_mix_raptor.json", "#5B8FF9"),
-            ("NaiveRAG", "query_mix_naive.json", "#8C8C8C"),
             ("LightRAG\n(hybrid)", "query_mix_hybrid.json", "#FF7A45"),
+            ("NaiveRAG", "query_mix_naive_topk10.json", "#8C8C8C"),
             ("RQ-RAG", "query_mix_rq_rag.json", "#5AD8A6"),
             ("HyDE", "query_mix_hyde.json", "#F6BD16"),
             ("GraphRAG\n(Global)", "query_mix_graphrag.json", "#E8684A"),
@@ -260,15 +260,15 @@ def plot_summary_charts(summaries: list[dict], fig_dir: Path, bench_dir: Path) -
 
     q_labels = [
         "RAPTOR\n(top_k=10)",
+        "NaiveRAG\n(top_k=10)",
         "HyDE / RQ\n(top_k=10)",
         "LightRAG\n(-Origin)",
-        "NaiveRAG\n(top_k=20)",
         "LightRAG\n(hybrid)",
         "GraphRAG\n(Global L0)",
     ]
-    q_vals = [10.7, 13.3, 14.7, 25.3, 30.1, 85.0]
-    q_texts = ["~11k", "~13k", "14.7k", "25.3k", "30.1k", "~75–95k"]
-    q_colors = ["#52A447", "#6FB7B7", "#B07AA1", "#9A9A9A", "#FF7A45", "#E15759"]
+    q_vals = [10.7, 13.1, 13.3, 14.7, 30.1, 85.0]
+    q_texts = ["~11k", "13.1k", "~13k", "14.7k", "30.1k", "~75–95k"]
+    q_colors = ["#52A447", "#9A9A9A", "#6FB7B7", "#B07AA1", "#FF7A45", "#E15759"]
 
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14.0, 4.9), dpi=220)
     x1 = np.arange(len(idx_labels))
@@ -325,6 +325,101 @@ def plot_summary_charts(summaries: list[dict], fig_dir: Path, bench_dir: Path) -
     fig.savefig(out_tok_png)
     plt.close(fig)
     print(f"[OK] Saved chart -> {out_tok_png}")
+
+    # 4. Standalone Average Query Latency on Agriculture (125 queries)
+    agri_lat_specs = [
+        ("RAPTOR", "query_agriculture_raptor.json", "#5B8FF9"),
+        ("NaiveRAG", "query_agriculture_naive_topk10.json", "#8C8C8C"),
+        ("RQ-RAG", "query_agriculture_rq_rag.json", "#5AD8A6"),
+        ("HyDE", "query_agriculture_hyde.json", "#F6BD16"),
+        ("LightRAG\n(hybrid)", "query_agriculture_hybrid.json", "#FF7A45"),
+        ("GraphRAG\n(Global)", "query_agriculture_graphrag.json", "#E8684A"),
+    ]
+    agri_labels, agri_vals, agri_colors = [], [], []
+    for lbl, fn, col in agri_lat_specs:
+        p = bench_dir / fn
+        if p.exists():
+            d = json.loads(p.read_text(encoding="utf-8"))
+            agri_labels.append(lbl)
+            agri_vals.append(float(d.get("avg_query_time_sec", 0.0)))
+            agri_colors.append(col)
+
+    if agri_vals:
+        fig, ax = plt.subplots(figsize=(7.0, 4.6), dpi=220)
+        x = np.arange(len(agri_labels))
+        bars = ax.bar(x, agri_vals, color=agri_colors, width=0.62)
+        for bar, v in zip(bars, agri_vals):
+            ax.annotate(
+                f"{v:.1f}s",
+                xy=(bar.get_x() + bar.get_width() / 2, v),
+                xytext=(0, 3),
+                textcoords="offset points",
+                ha="center",
+                va="bottom",
+                fontweight="bold",
+                fontsize=9.5,
+            )
+        ax.set_title("Average Query Latency on Agriculture (125 queries)", fontweight="bold", fontsize=12)
+        ax.set_ylabel("Latency (seconds)", fontsize=10.5)
+        ax.set_xticks(x)
+        ax.set_xticklabels(agri_labels, fontsize=9.5)
+        ax.set_ylim(0, max(agri_vals) * 1.22)
+        fig.tight_layout()
+        out_agri_png = fig_dir / "query_latency_agriculture.png"
+        fig.savefig(out_agri_png)
+        plt.close(fig)
+        print(f"[OK] Saved chart -> {out_agri_png}")
+
+    # 5. Merged Query Latency Comparison: Mix vs. Agriculture (125 queries each)
+    merged_specs = [
+        ("RAPTOR", "raptor"),
+        ("NaiveRAG", "naive_topk10"),
+        ("LightRAG\n(hybrid)", "hybrid"),
+        ("RQ-RAG", "rq_rag"),
+        ("HyDE", "hyde"),
+        ("GraphRAG\n(Global)", "graphrag"),
+    ]
+    m_labels, mix_vals, ag_vals = [], [], []
+    for lbl, key in merged_specs:
+        pm = bench_dir / f"query_mix_{key}.json"
+        pa = bench_dir / f"query_agriculture_{key}.json"
+        if pm.exists() and pa.exists():
+            dm = json.loads(pm.read_text(encoding="utf-8"))
+            da = json.loads(pa.read_text(encoding="utf-8"))
+            m_labels.append(lbl)
+            mix_vals.append(float(dm.get("avg_query_time_sec", 0.0)))
+            ag_vals.append(float(da.get("avg_query_time_sec", 0.0)))
+
+    if mix_vals and ag_vals:
+        fig, ax = plt.subplots(figsize=(9.2, 4.8), dpi=220)
+        x = np.arange(len(m_labels))
+        width = 0.36
+        bars_mix = ax.bar(x - width / 2, mix_vals, width, label="Mix (619k tok)", color="#5B8FF9")
+        bars_ag = ax.bar(x + width / 2, ag_vals, width, label="Agriculture (2.02M tok)", color="#FF7A45")
+        for bars in (bars_mix, bars_ag):
+            for bar in bars:
+                v = bar.get_height()
+                ax.annotate(
+                    f"{v:.1f}s",
+                    xy=(bar.get_x() + bar.get_width() / 2, v),
+                    xytext=(0, 3),
+                    textcoords="offset points",
+                    ha="center",
+                    va="bottom",
+                    fontweight="bold",
+                    fontsize=8.8,
+                )
+        ax.set_title("Average Query Latency: Mix vs. Agriculture (125 queries each)", fontweight="bold", fontsize=12)
+        ax.set_ylabel("Latency (seconds)", fontsize=10.5)
+        ax.set_xticks(x)
+        ax.set_xticklabels(m_labels, fontsize=9.5)
+        ax.set_ylim(0, max(max(mix_vals), max(ag_vals)) * 1.22)
+        ax.legend(loc="upper left", frameon=True, fontsize=10)
+        fig.tight_layout()
+        out_both_png = fig_dir / "query_latency_both.png"
+        fig.savefig(out_both_png)
+        plt.close(fig)
+        print(f"[OK] Saved chart -> {out_both_png}")
 
 
 def main() -> None:

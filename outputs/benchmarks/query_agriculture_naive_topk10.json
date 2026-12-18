@@ -1,0 +1,11 @@
+{
+  "dataset": "agriculture",
+  "mode": "naive",
+  "chunk_top_k": 10,
+  "num_queries": 125,
+  "avg_query_time_sec": 9.594,
+  "total_api_calls": 125,
+  "total_prompt_tokens": 1612453,
+  "total_completion_tokens": 89003,
+  "avg_tokens_per_query": 13611.6
+}
